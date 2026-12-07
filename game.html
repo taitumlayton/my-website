@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land the 360</title>
+<style>
+  body { margin: 0; padding: 16px; background: #fff3d1; color: #3b2a1a; text-align: center;
+         font-family: "Comic Neue", "Comic Sans MS", sans-serif; }
+  h1 { color: #9c3f1c; margin: 8px 0; }
+  canvas { width: 100%; max-width: 480px; border-radius: 16px; border: 4px solid #ffcc33; }
+  button { font-weight: bold; font-size: 1.2rem; font-family: inherit; background: #9c3f1c; color: #fff; border: 0;
+           border-radius: 30px; padding: 14px 36px; cursor: pointer; touch-action: none; user-select: none; }
+  a { color: #9c3f1c; }
+  .stats { font-size: 1.15rem; margin: 8px; }
+  #message { min-height: 3em; font-size: 1.15rem; }
+</style>
+</head>
+<body>
+  <p><a href="scratch.html">&larr; Back to my scratch page</a></p>
+  <h1>Land the 360</h1>
+  <p>Press Jump, then <strong>hold</strong> the button (or space bar) to spin. Let go so you land facing forward after a full turn.</p>
+  <div class="stats">Score: <span id="score">0</span> · Falls left: <span id="lives">3</span> · Best: <span id="best">0</span></div>
+  <canvas id="lake" width="480" height="420" aria-label="Top view of a wake surfer behind a boat"></canvas>
+  <p id="message">Ready when you are!</p>
+  <button id="action">Jump</button>
+
+<script>
+const canvas = document.getElementById("lake");
+const ctx = canvas.getContext("2d");
+const button = document.getElementById("action");
+const AIR_TIME = 2; // seconds in the air
+
+let score, lives, landed, angle, timeLeft, state, holding, last = 0, wave = 0;
+let best = 0;
+try { best = Number(localStorage.getItem("best360")) || 0; } catch (e) {}
+
+const spinSpeed = () => Math.min(300 + landed * 20, 440);   // degrees per second
+const tolerance = () => Math.max(18, 38 - landed * 3);      // allowed error in degrees
+
+function say(text) { document.getElementById("message").textContent = text; }
+
+function showStats() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("lives").textContent = lives;
+  document.getElementById("best").textContent = best;
+}
+
+function newGame() {
+  score = 0; lives = 3; landed = 0; angle = 0; state = "ready"; holding = false;
+  button.textContent = "Jump";
+  showStats();
+}
+
+function jump() {
+  if (state === "over") { newGame(); say("New run. Press Jump!"); return; }
+  angle = 0; timeLeft = AIR_TIME; state = "air"; holding = false;
+  button.textContent = "Hold to spin";
+  say("You're airborne!");
+}
+
+function land() {
+  const turns = Math.round(angle / 360);
+  const error = Math.abs(angle - turns * 360);
+  holding = false;
+  if (turns >= 1 && error <= tolerance()) {
+    const points = turns * 100 + Math.round(tolerance() - error);
+    score += points;
+    landed++;
+    say("Stomped the " + turns * 360 + "! +" + points + " points");
+  } else {
+    lives--;
+    say(angle < 330 ? "Splash! Not enough spin." : "Splash! You landed crooked.");
+  }
+  best = Math.max(best, score);
+  try { localStorage.setItem("best360", best); } catch (e) {}
+  state = lives > 0 ? "ready" : "over";
+  button.textContent = state === "over" ? "Play again" : "Jump";
+  showStats();
+}
+
+function press() {
+  if (state === "air") holding = true;
+  else jump();
+}
+const release = () => { holding = false; };
+
+button.addEventListener("pointerdown", press);
+window.addEventListener("pointerup", release);
+window.addEventListener("pointercancel", release);
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) press(); }
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "Space") { e.preventDefault(); release(); }
+});
+
+function draw() {
+  ctx.fillStyle = "#2f8fb3";
+  ctx.fillRect(0, 0, 480, 420);
+
+  // moving wake lines
+  ctx.strokeStyle = "rgba(255,255,255,.5)";
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 8; i++) {
+    const y = (i * 60 + wave) % 480 - 30;
+    ctx.beginPath();
+    ctx.moveTo(240 - y * 0.45, y); ctx.lineTo(215 - y * 0.45, y + 30);
+    ctx.moveTo(240 + y * 0.45, y); ctx.lineTo(265 + y * 0.45, y + 30);
+    ctx.stroke();
+  }
+
+  // boat
+  ctx.fillStyle = "#ffcc33";
+  ctx.beginPath();
+  ctx.moveTo(200, 70); ctx.lineTo(205, 25); ctx.lineTo(240, 0);
+  ctx.lineTo(275, 25); ctx.lineTo(280, 70);
+  ctx.fill();
+
+  // rider (bigger while higher in the air)
+  const height = state === "air" ? Math.sin(Math.PI * (1 - timeLeft / AIR_TIME)) : 0;
+  ctx.save();
+  ctx.translate(240, 260);
+  ctx.scale(1 + height * 0.6, 1 + height * 0.6);
+  ctx.rotate(angle * Math.PI / 180);
+  ctx.fillStyle = "#fff8e7";
+  ctx.beginPath(); ctx.ellipse(0, 0, 20, 62, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#9c3f1c"; // nose of the board
+  ctx.beginPath(); ctx.arc(0, -46, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#3b2a1a"; // shoulders
+  ctx.fillRect(-30, -6, 60, 12);
+  ctx.fillStyle = "#ffcc33"; // head
+  ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // spin and air-time readout
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 20px 'Comic Sans MS', sans-serif";
+  ctx.fillText("Spin: " + Math.round(angle) + "°", 14, 30);
+  if (state === "air") ctx.fillRect(14, 395, 452 * timeLeft / AIR_TIME, 10);
+}
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  wave += dt * 140;
+  if (state === "air") {
+    const step = Math.min(dt, timeLeft);
+    if (holding) angle += spinSpeed() * step;
+    timeLeft -= step;
+    if (timeLeft <= 0) land();
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+newGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

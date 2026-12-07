@@ -1,0 +1,42 @@
+body {
+  background-color: #fff8e7;
+  color: #3b2a1a;
+  font-family: "Comic Neue", "Comic Sans MS", sans-serif;
+  font-size: 18px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1, h2, a {
+  color: #9c3f1c;
+}
+
+h1 {
+  background-color: #ffcc33;
+  color: #3b2a1a;
+  text-align: center;
+  padding: 30px;
+  border-radius: 20px;
+}
+
+.box {
+  background-color: white;
+  border: 2px solid #ffcc33;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+img, iframe {
+  max-width: 100%;
+}
+
+.tab {
+  display: inline-block;
+  background-color: #9c3f1c;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  text-decoration: none;
+}

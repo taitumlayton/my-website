@@ -1,0 +1,58 @@
+/* Custom CSS 1: warm theme for the Bootstrap pages */
+:root {
+  --cream: #fff8e7;
+  --yellow: #ffcc33;
+  --rust: #9c3f1c;
+  --brown: #3b2a1a;
+}
+
+body {
+  background: var(--cream);
+  color: var(--brown);
+  font-family: "Comic Neue", "Comic Sans MS", sans-serif;
+  font-size: 1.15rem;
+}
+
+h1, h2, h3, .navbar-brand { font-weight: 700; }
+h2 { color: var(--rust); }
+a { color: var(--rust); }
+
+.navbar { background: var(--yellow); }
+.navbar .nav-link, .navbar-brand { color: var(--brown); }
+.navbar .nav-link.active, .navbar .nav-link:hover { color: var(--brown); text-decoration: underline; }
+
+.hero {
+  background: linear-gradient(135deg, #ffe08a, #ffc078);
+  border-radius: 1.5rem;
+  padding: 3rem 1.5rem;
+}
+
+.btn-warm { background: var(--rust); color: #fff; border: none; }
+.btn-warm:hover, .btn-warm:focus { background: var(--brown); color: #fff; }
+
+.card {
+  background: #fff;
+  color: var(--brown);
+  border: 2px solid var(--yellow);
+  border-radius: 1rem;
+  transition: transform .25s, box-shadow .25s;
+}
+.card:hover { transform: translateY(-5px); box-shadow: 0 10px 22px rgba(59, 42, 26, .15); }
+
+.photo { width: 100%; height: auto; border-radius: .9rem .9rem 0 0; }
+
+.resume h2 { border-bottom: 3px solid var(--yellow); padding-bottom: .25rem; margin-top: 2rem; }
+.job { margin-bottom: 1.5rem; }
+.job h3 { font-size: 1.25rem; margin-bottom: 0; }
+.meta { font-style: italic; margin-bottom: .4rem; }
+
+.fade-in { animation: fadeUp .8s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+  .card { transition: none; }
+}
